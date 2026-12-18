@@ -40,19 +40,21 @@ PaperMate follows a simple tool-based AI Agent architecture.
 
 ## System Architecture
 
+## System Architecture
+
 ```mermaid
 flowchart TD
-    A([User]) --> B[PaperMate Agent]
+    A[User] --> B[PaperMate Agent]
     B --> C[LLM]
-    C --> D{Agent Loop}
+    C --> D[Agent Loop]
     D --> E[Dispatcher]
 
     E --> F[Search Papers]
     E --> G[Summarize Paper]
     E --> H[Compare Papers]
 
-    F --> I[(OpenAlex API)]
-    G --> J[PDF / Abstract]
+    F --> I[OpenAlex API]
+    G --> J[PDF or Abstract]
     H --> K[LLM]
 
     I --> L[Tool Results]
@@ -61,17 +63,7 @@ flowchart TD
 
     L --> D
     D --> M[LLM Response]
-    M --> N([User])
-
-    classDef user fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
-    classDef core fill:#e0e7ff,stroke:#4f46e5,color:#312e81
-    classDef tool fill:#dcfce7,stroke:#16a34a,color:#14532d
-    classDef data fill:#fef3c7,stroke:#d97706,color:#78350f
-
-    class A,N user
-    class B,C,D,E,M core
-    class F,G,H tool
-    class I,J,K,L data
+    M --> N[User]
 ```
 
 ## Project Structure
