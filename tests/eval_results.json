@@ -1,0 +1,338 @@
+[
+    {
+        "test": "Exact topic search",
+        "query": "federated learning",
+        "count": 5,
+        "papers": [
+            {
+                "id": "https://openalex.org/W2996769125",
+                "title": "Robust Aggregation for Federated Learning",
+                "type": "article",
+                "authors": [
+                    "Krishna Pillutla",
+                    "Sham M. Kakade",
+                    "Zaïd Harchaoui"
+                ],
+                "year": 2022,
+                "doi": "https://doi.org/10.1109/tsp.2022.3153135",
+                "abstract": "We present a novel approach to federated learning that endows its aggregation process with greater robustness to potential poisoning of local data or model parameters of participating devices. The proposed approach, Robust Federated Aggregation (RFA), relies on the aggregation of updates using the geometric median, which can be computed efficiently using a Weiszfeld-type algorithm. RFA is agnostic to the level of corruption and aggregates model updates without revealing each device’s individual contribution. We establish the convergence of the robust federated learning algorithm for the stochastic learning of additive models with least squares. We also offer two variants of RFA: a faster one with one-step robust aggregation, and another one with on-device personalization. We present experimental results with additive models and deep networks for three tasks in computer vision and natural language processing. The experiments show that RFA is competitive with the classical aggregation when the level of corruption is low, while demonstrating greater robustness under high corruption.",
+                "open_access": true,
+                "landing_page_url": "http://arxiv.org/abs/1912.13445",
+                "pdf_url": "https://arxiv.org/pdf/1912.13445",
+                "pdf_url_available": true
+            },
+            {
+                "id": "https://openalex.org/W3133814152",
+                "title": "Towards Personalized Federated Learning",
+                "type": "article",
+                "authors": [
+                    "Alysa Ziying Tan",
+                    "Han Yu",
+                    "Lizhen Cui",
+                    "Qiang Yang"
+                ],
+                "year": 2022,
+                "doi": "https://doi.org/10.1109/tnnls.2022.3160699",
+                "abstract": "In parallel with the rapid adoption of artificial intelligence (AI) empowered by advances in AI research, there has been growing awareness and concerns of data privacy. Recent significant developments in the data regulation landscape have prompted a seismic shift in interest toward privacy-preserving AI. This has contributed to the popularity of Federated Learning (FL), the leading paradigm for the training of machine learning models on data silos in a privacy-preserving manner. In this survey, we explore the domain of personalized FL (PFL) to address the fundamental challenges of FL on heterogeneous data, a universal characteristic inherent in all real-world datasets. We analyze the key motivations for PFL and present a unique taxonomy of PFL techniques categorized according to the key challenges and personalization strategies in PFL. We highlight their key ideas, challenges, opportunities, and envision promising future trajectories of research toward a new PFL architectural design, realistic PFL benchmarking, and trustworthy PFL approaches.",
+                "open_access": true,
+                "landing_page_url": "http://arxiv.org/abs/2103.00710",
+                "pdf_url": "https://arxiv.org/pdf/2103.00710",
+                "pdf_url_available": true
+            },
+            {
+                "id": "https://openalex.org/W3157850870",
+                "title": "Vulnerabilities in Federated Learning",
+                "type": "article",
+                "authors": [
+                    "Nader Bouacida",
+                    "Prasant Mohapatra"
+                ],
+                "year": 2021,
+                "doi": "https://doi.org/10.1109/access.2021.3075203",
+                "abstract": "With more regulations tackling the protection of users’ privacy-sensitive data in recent years, access to such data has become increasingly restricted. A new decentralized training paradigm, known as Federated Learning (FL), enables multiple clients located at different geographical locations to learn a machine learning model collaboratively without sharing their data. While FL has recently emerged as a promising solution to preserve users’ privacy, this new paradigm’s potential security implications may hinder its widespread adoption. The existing FL protocols exhibit new unique vulnerabilities that adversaries can exploit to compromise the trained model. FL is often preferred in learning environments where security and privacy are the key concerns. Therefore, it is crucial to raise awareness of the consequences resulting from the new threats to FL systems. To date, the security of traditional machine learning systems has been widely examined. However, many open challenges and complex questions are still surrounding FL security. In this paper, we bridge the gap in FL literature by providing a comprehensive survey of the unique security vulnerabilities exposed by the FL ecosystem. We highlight the vulnerabilities sources, key attacks on FL, defenses, as well as their unique challenges, and discuss promising future research directions towards more robust FL.",
+                "open_access": true,
+                "landing_page_url": "https://doi.org/10.1109/access.2021.3075203",
+                "pdf_url": "https://ieeexplore.ieee.org/ielx7/6287639/9312710/09411833.pdf",
+                "pdf_url_available": true
+            },
+            {
+                "id": "https://openalex.org/W4210960727",
+                "title": "Recent Advances on Federated Learning for Cybersecurity and Cybersecurity for Federated Learning for Internet of Things",
+                "type": "article",
+                "authors": [
+                    "Bimal Ghimire",
+                    "Danda B. Rawat"
+                ],
+                "year": 2022,
+                "doi": "https://doi.org/10.1109/jiot.2022.3150363",
+                "abstract": "Decentralized paradigm in the field of cybersecurity and machine learning (ML) for the emerging Internet of Things (IoT) has gained a lot of attention from the government, academia, and industries in recent years. Federated cybersecurity (FC) is regarded as a revolutionary concept to make the IoT safer and more efficient in the future. This emerging concept has the potential of detecting security threats, taking countermeasures, and limiting the spreading of threats over the IoT network system efficiently. An objective of cybersecurity is achieved by forming the federation of the learned and shared model on top of various participants. Federated learning (FL), which is regarded as a privacy-aware ML model, is particularly useful to secure the vulnerable IoT environment. In this article, we start with background and comparison of centralized learning, distributed on-site learning, and FL, which is then followed by a survey of the application of FL to cybersecurity for IoT. This survey primarily focuses on the security aspect but it also discusses several approaches that address the performance issues (e.g., accuracy, latency, resource constraint, and others) associated with FL, which may impact the security and overall performance of the IoT. To anticipate the future evolution of this new paradigm, we discuss the main ongoing research efforts, challenges, and research trends in this area. With this article, readers can have a more thorough understanding of FL for cybersecurity as well as cybersecurity for FL, different security attacks, and countermeasures.",
+                "open_access": false,
+                "landing_page_url": "https://doi.org/10.1109/jiot.2022.3150363",
+                "pdf_url": null,
+                "pdf_url_available": false
+            },
+            {
+                "id": "https://openalex.org/W2995022099",
+                "title": "Advances and Open Problems in Federated Learning",
+                "type": "article",
+                "authors": [
+                    "Peter Kairouz",
+                    "H. Brendan McMahan",
+                    "Brendan Avent",
+                    "Aurélien Bellet",
+                    "Mehdi Bennis",
+                    "Arjun Nitin Bhagoji",
+                    "Kallista Bonawitz",
+                    "Zachary Charles",
+                    "Graham Cormode",
+                    "Rachel Cummings",
+                    "Rafael G. L. D’Oliveira",
+                    "Hubert Eichner",
+                    "Salim El Rouayheb",
+                    "David Evans",
+                    "Joshua Gardner",
+                    "Zachary Garrett",
+                    "Adrià Gascón",
+                    "Badih Ghazi",
+                    "Phillip B. Gibbons",
+                    "Marco Gruteser",
+                    "Zaïd Harchaoui",
+                    "Chaoyang He",
+                    "Lie He",
+                    "Zhouyuan Huo",
+                    "Ben Hutchinson",
+                    "Justin Hsu",
+                    "Martin Jaggi",
+                    "Tara Javidi",
+                    "Gauri Joshi",
+                    "Mikhail Khodak",
+                    "Jakub Konečný",
+                    "Aleksandra Korolova",
+                    "Farinaz Koushanfar",
+                    "Sanmi Koyejo",
+                    "Tancrède Lepoint",
+                    "Yang Liu",
+                    "Prateek Mittal",
+                    "Mehryar Mohri",
+                    "Richard Nock",
+                    "Ayfer Özgür",
+                    "Rasmus Pagh",
+                    "Hang Qi",
+                    "Daniel Ramage",
+                    "Ramesh Raskar",
+                    "Mariana Raykova",
+                    "Dawn Xiaodong Song",
+                    "Weikang Song",
+                    "Sebastian U. Stich",
+                    "Ziteng Sun",
+                    "Ananda Theertha Suresh",
+                    "Florian Tramèr",
+                    "Praneeth Vepakomma",
+                    "Jianyu Wang",
+                    "Li Xiong",
+                    "Zheng Xu",
+                    "Qiang Yang",
+                    "Felix X. Yu",
+                    "Han Yu",
+                    "Sen Zhao"
+                ],
+                "year": 2021,
+                "doi": "https://doi.org/10.1561/2200000083",
+                "abstract": "Federated learning (FL) is a machine learning setting where many clients (e.g., mobile devices or whole organizations) collaboratively train a model under the orchestration of a central server (e.g., service provider), while keeping the training data decentralized. FL embodies the principles of focused data collection and minimization, and can mitigate many of the systemic privacy risks and costs resulting from traditional, centralized machine learning and data science approaches. Motivated by the explosive growth in FL research, this monograph discusses recent advances and presents an extensive collection of open problems and challenges.",
+                "open_access": true,
+                "landing_page_url": "http://arxiv.org/abs/1912.04977",
+                "pdf_url": "https://arxiv.org/pdf/1912.04977",
+                "pdf_url_available": true
+            }
+        ]
+    },
+    {
+        "test": "Typo search",
+        "query": "federal lerning",
+        "count": 5,
+        "papers": [
+            {
+                "id": "https://openalex.org/W2794761440",
+                "title": "Eine neue Lern- und Servicebibliothek entsteht",
+                "type": "article",
+                "authors": [
+                    "Jennifer Konkol",
+                    "Wolfgang Giella"
+                ],
+                "year": 2014,
+                "doi": "https://doi.org/10.5169/seals-769592",
+                "abstract": "Ein Grossteil der Fachhochschul-Kundschaft kommt mit einem beruflichen Erfahrungshintergrund – meist aus dem Dienstleistungssektor – an die Hochschule. Deshalb hat sie ein wesentlich professionelleres Dienstleistungsverständnis und eine höhere Erwartung an Serviceleistungen beispielsweise einer Bibliothek als der klassische Universitätsstudierende. Auch Einrichtung und Ausstattung gehören zum Serviceportfolio einer Bibliothek. Diese werden von den Nutzenden sehr bewusst wahrgenommen. Der berufliche Werdegang, die eingeschlagene Fachrichtung und die Kenntnisse über andere Hochschulen und ihre zentralen Einrichtungen bilden das «Tertium Comparationis», aus dem Erwartungshaltung und funktionale Anforderungen generiert werden. Wer heute im FH-Kontext Bibliotheken plant und baut, muss dies berücksichtigen.",
+                "open_access": true,
+                "landing_page_url": "https://arbido.ch/de/ausgaben-artikel/2014/fh-bibliotheken-eine-dynamische-entwicklung/eine-neue-lern-und-servicebibliothek-entsteht",
+                "pdf_url": "http://arbido.ch/assets/files/Arbido_4_2014-Web.pdf",
+                "pdf_url_available": true
+            },
+            {
+                "id": "https://openalex.org/W4226105368",
+                "title": "Schulevaluation und ihre Einflüsse auf den Lehr-Lern-Prozess",
+                "type": "article",
+                "authors": [
+                    "Nelma Simone Santana Rosa",
+                    "Jorge da Silva Pires"
+                ],
+                "year": 2022,
+                "doi": "https://doi.org/10.32749/nucleodoconhecimento.com.br/bildung-de/schulevaluation",
+                "abstract": "Die Schulevaluation sollte als eine Aktivität der Überwachung und Transformation des Lehr-Lernprozesses betrachtet werden und kann daher nicht als vorgefertigter oder eingeschränkter Akt oder nur durch Prüfungen und Tests generiert werden, die die intellektuelle Leistungsfähigkeit der Schüler definieren. Betrachtet man also die Implikationen, die die Evaluation auf den Bildungsprozess hat, stellt sie sich als Leitfrage heraus: Welchen Einfluss hat die schulevaluation auf den Lehr- und Lernprozess? Das Hauptziel der Studie ist es, über die Evaluation zu sensibilisieren und was sie im Lehr-Lern-Prozess im schulischen Umfeld beeinflussen kann. Dies ist eine qualitative Forschung, die sich der dialektischen Methode nähert, die die verschiedenen Veränderungen im Bewertungsprozess vorschreibt, da die Analyse des Materials in einer interpretativen und sozialen Perspektive vertieft wird, um Informationen, Entdeckungen und neue Fragen zum Thema zu produzieren. Die vorgelegten Ergebnisse und Schlußfolgerungen unterstreichen die Idee, daß die Evaluierung, wenn sie gut ausgearbeitet und verstanden wird, kontinuierlich und integriert beim Unterrichten des Lehrers als Grundlage dient und dazu beiträgt, daß der Lehrer effizient in das Lernen der Schüler eingreift.",
+                "open_access": true,
+                "landing_page_url": "https://doi.org/10.32749/nucleodoconhecimento.com.br/bildung-de/schulevaluation",
+                "pdf_url": "https://www.nucleodoconhecimento.com.br/wp-content/uploads/2022/02/schulevaluation.pdf",
+                "pdf_url_available": true
+            },
+            {
+                "id": "https://openalex.org/W2415845459",
+                "title": "Einsatz innovativer Lern- und Prüfungsmethoden an den Medizinischen Fakultäten der Bundesrepublik Deutschland – Eine aktuelle Bestandsaufnahme",
+                "type": "article",
+                "authors": [
+                    "E Krupper",
+                    "Jana Jünger",
+                    "Christoph Nikendei"
+                ],
+                "year": 2009,
+                "doi": "https://doi.org/10.1055/s-0028-1124008",
+                "abstract": "BACKGROUND AND OBJECTIVE: Following amendment to the German medical licensing regulations in April 2002, the training and examination of clinical-technical competencies within university medical education has gained in importance. To date, the implementation of new and innovative teaching and assessment methods at medical faculties in the Federal Republic of Germany has not been subject to exhaustive and detailed evaluation. METHODS: Using structured telephone interviews, all 36 medical faculties were questioned concerning their curricula, application of skills laboratory training, standardised patients (SPs), problem-based learning (PBL), computer-based training (CBT), and the implementation of objective structured clinical examinations (OSCE). RESULTS: All 36 faculties (100 %) took part in the survey. 34 faculties (94 %) reported providing training in a skills laboratory and 30 (83 %) faculties reported working with standardised patients. PBL is employed at 33 faculties (92 %) and CBT at 32 (89 %). Practical clinical assessments in the form of OSCEs are conducted at 28 faculties and are currently being installed at two further universities. CONCLUSION: New and innovative teaching and examination methods have been implemented in almost all medical universities in the Federal Republic of Germany. Further studies are needed in order to assess the extent to which individual specialist fields are involved in these developments.",
+                "open_access": false,
+                "landing_page_url": "https://doi.org/10.1055/s-0028-1124008",
+                "pdf_url": null,
+                "pdf_url_available": false
+            },
+            {
+                "id": "https://openalex.org/W4833164",
+                "title": "Aktuelle Lehr-, Lern- und Prüfungsmethoden in der medizinischen Ausbildung und ihre Anwendungsmöglichkeiten für die Rehabilitation",
+                "type": "article",
+                "authors": [
+                    "Susanne Roswitha Schwarzkopf",
+                    "Matthias Morfeld",
+                    "Markus Gulich",
+                    "William Lay",
+                    "Katharina Horn",
+                    "Wilfried Mau"
+                ],
+                "year": 2007,
+                "doi": "https://doi.org/10.1055/s-2007-970579",
+                "abstract": "With introduction of the new Federal Medical Licensing Regulations (Approbationsordnung) in Germany, integrated teaching in \"Rehabilitation, Physical Medicine, Naturopathic Treatment\" (Querschnittsbereich Q12) has become obligatory for the first time. Furthermore, the new Regulations require the medical faculties in Germany to realize an innovative didactic orientation in teaching. This paper provides an overview of recent applications of teaching techniques and examination methods in medical education with special consideration of the new integrated course Q12 and further teaching methods related to rehabilitative issues. Problem-oriented learning (POL), problem-based learning (PBL), bedside teaching, eLearning, and the examination methods Objective Structured Clinical Examination (OSCE) and Triple Jump are in the focus. This overview is intended as the basis for subsequent publications of the Commission for Undergraduate and Postgraduate Training of the German Society of Rehabilitation Science (DGRW), which will present examples of innovative teaching material.",
+                "open_access": false,
+                "landing_page_url": "https://doi.org/10.1055/s-2007-970579",
+                "pdf_url": null,
+                "pdf_url_available": false
+            },
+            {
+                "id": "https://openalex.org/W4319436743",
+                "title": "ENSINO DE INGLÊS DENTRO DE UMA PERSPECTIVA FUNCIONAL: UM MODELO BASEADO NA PEDAGOGIA DO GÊNERO - LERN",
+                "type": "article",
+                "authors": [
+                    "Sheilla Andrade de Souza"
+                ],
+                "year": 2022,
+                "doi": "https://doi.org/10.20873/uft2179-3948.2022v13n1p414-437",
+                "abstract": "Este artigo é recorte de uma tese desenvolvida no Programa de Pós-Graduação em Estudos de Linguagens do Centro Federal de Educação Tecnológica de Minas Gerais. Objetiva apresentar o desenvolvimento de uma proposta de ensino e de pesquisa baseados na pedagogia do gênero. As atividades foram amparadas em uma perspectiva funcional de uso de língua e de linguagem. Considerou que outros modos de signifcação precisam ser trabalhados em sala de aula, não somente o verbal. Partiu do princípio de que todo texto é multimodal (Kress, 2010), isto é, formado por mais de um modo de significação. Como metodologia usou-se a pesquisa participante. Os dados foram coletados por meio de questionários, entrevista, notas de campo. Como resultado, percebeu-se que o foco da atividade foi além do ensino da língua como estrutura e favoreceu o desenvolvimento de outras capacidades e conhecimentos dos alunos. Houve superação das dificuldades e o trabalho com base em gêneros textuais permitiu o uso da língua em situações reais de comunicação.",
+                "open_access": true,
+                "landing_page_url": "https://doi.org/10.20873/uft2179-3948.2022v13n1p414-437",
+                "pdf_url": "https://sistemas.uft.edu.br/periodicos/index.php/entreletras/article/download/13971/20531",
+                "pdf_url_available": true
+            }
+        ]
+    },
+    {
+        "test": "Different topic search",
+        "query": "computer vision",
+        "count": 5,
+        "papers": [
+            {
+                "id": "https://openalex.org/W3040318838",
+                "title": "Computer Vision for Autonomous Vehicles",
+                "type": "article",
+                "authors": [
+                    "Joel Janai",
+                    "Fatma Güney",
+                    "Aseem Behl",
+                    "Andreas Geiger"
+                ],
+                "year": 2020,
+                "doi": "https://doi.org/10.1561/0600000079",
+                "abstract": "Recent years have witnessed enormous progress in AI-related fields such as computer vision, machine learning, and autonomous vehicles. As with any rapidly growing field, it becomes increasingly difficult to stay up-to-date or enter the field as a beginner. While several survey papers on particular sub-problems have appeared, no comprehensive survey on problems, datasets, and methods in computer vision for autonomous vehicles has been published. This monograph attempts to narrow this gap by providing a survey on the state-of-the-art datasets and techniques. Our survey includes both the historically most relevant literature as well as the current state of the art on several specific topics, including recognition, reconstruction, motion estimation, tracking, scene understanding, and end-to-end learning for autonomous driving. Towards this goal, we analyze the performance of the state of the art on several challenging benchmarking datasets, including KITTI, MOT, and Cityscapes. Besides, we discuss open problems and current research challenges. To ease accessibility and accommodate missing references, we also provide a website that allows navigating topics as well as methods and provides additional information.",
+                "open_access": true,
+                "landing_page_url": "https://doi.org/10.1561/0600000079",
+                "pdf_url": null,
+                "pdf_url_available": false
+            },
+            {
+                "id": "https://openalex.org/W4205743601",
+                "title": "Crowdsourcing in Computer Vision",
+                "type": "article",
+                "authors": [
+                    "Adriana Kovashka",
+                    "Li Fei-Fei",
+                    "Olga Russakovsky",
+                    "Kristen Lorraine Grauman"
+                ],
+                "year": 2016,
+                "doi": "https://doi.org/10.1561/0600000071",
+                "abstract": "Computer vision systems require large amounts of manually annotated data to properly learn challenging visual concepts. Crowdsourcing platforms offer an inexpensive method to capture human knowledge and understanding, for a vast number of visual perception tasks. In this survey, we describe the types of annotations computer vision researchers have collected using crowdsourcing, and how they have ensured that this data is of high quality while annotation effort is minimized. We begin by discussing data collection on both classic (e.g., object recognition) and recent (e.g., visual story-telling) vision tasks. We then summarize key design decisions for creating effective data collection interfaces and workflows, and present strategies for intelligently selecting the most important data instances to annotate. Finally, we conclude with some thoughts on the future of crowdsourcing in computer vision.",
+                "open_access": false,
+                "landing_page_url": "https://doi.org/10.1561/0600000071",
+                "pdf_url": null,
+                "pdf_url_available": false
+            },
+            {
+                "id": "https://openalex.org/W4393115925",
+                "title": "A review of convolutional neural networks in computer vision",
+                "type": "article",
+                "authors": [
+                    "Xia Zhao",
+                    "Limin Wang",
+                    "Yufei Zhang",
+                    "Xuming Han",
+                    "Muhammet Deveci",
+                    "Milan Deepak Parmar"
+                ],
+                "year": 2024,
+                "doi": "https://doi.org/10.1007/s10462-024-10721-6",
+                "abstract": "In computer vision, a series of exemplary advances have been made in several areas involving image classification, semantic segmentation, object detection, and image super-resolution reconstruction with the rapid development of deep convolutional neural network (CNN). The CNN has superior features for autonomous learning and expression, and feature extraction from original input data can be realized by means of training CNN models that match practical applications. Due to the rapid progress in deep learning technology, the structure of CNN is becoming more and more complex and diverse. Consequently, it gradually replaces the traditional machine learning methods. This paper presents an elementary understanding of CNN components and their functions, including input layers, convolution layers, pooling layers, activation functions, batch normalization, dropout, fully connected layers, and output layers. On this basis, this paper gives a comprehensive overview of the past and current research status of the applications of CNN models in computer vision fields, e.g., image classification, object detection, and video prediction. In addition, we summarize the challenges and solutions of the deep CNN, and future research directions are also discussed.",
+                "open_access": true,
+                "landing_page_url": "https://doi.org/10.1007/s10462-024-10721-6",
+                "pdf_url": "https://link.springer.com/content/pdf/10.1007/s10462-024-10721-6.pdf",
+                "pdf_url_available": true
+            },
+            {
+                "id": "https://openalex.org/W4206733017",
+                "title": "Structured Learning and Prediction in Computer Vision",
+                "type": "article",
+                "authors": [
+                    "Sebastian Nowozin",
+                    "Christoph H. Lampert"
+                ],
+                "year": 2011,
+                "doi": "https://doi.org/10.1561/0600000033",
+                "abstract": "Powerful statistical models that can be learned efficiently from large amounts of data are currently revolutionizing computer vision. These models possess a rich internal structure reflecting task-specific relations and constraints. This monograph introduces the reader to the most popular classes of structured models in computer vision. Our focus is discrete undirected graphical models which we cover in detail together with a description of algorithms for both probabilistic inference and maximum a posteriori inference. We discuss separately recently successful techniques for prediction in general structured models. In the second part of this monograph we describe methods for parameter learning where we distinguish the classic maximum likelihood based methods from the more recent prediction-based parameter learning methods. We highlight developments to enhance current models and discuss kernelized models and latent variable models. To make the monograph more practical and to provide links to further study we provide examples of successful application of many methods in the computer vision literature.",
+                "open_access": false,
+                "landing_page_url": "https://doi.org/10.1561/0600000033",
+                "pdf_url": null,
+                "pdf_url_available": false
+            },
+            {
+                "id": "https://openalex.org/W2153110463",
+                "title": "Computer vision and pattern recognition",
+                "type": "article",
+                "authors": [
+                    "Nanning Zheng",
+                    "George D. Loizou",
+                    "Xiaoyi Jiang",
+                    "Xuguang Lan",
+                    "Xuelong Li"
+                ],
+                "year": 2007,
+                "doi": "https://doi.org/10.1080/00207160701303912",
+                "abstract": "\"Computer vision and pattern recognition.\" , 84(9), pp. 1265–1266 Additional informationNotes on contributorsNanning Zheng Email: nnzheng@mail.xjtu.edu.cn George Loizou Email: george@dcs.bbk.ac.uk Xuguang Lan Email: xglan@aiar.xjtu.edu.cn Xuelong Li Email: xuelong_li@ieee.org",
+                "open_access": false,
+                "landing_page_url": "https://doi.org/10.1080/00207160701303912",
+                "pdf_url": null,
+                "pdf_url_available": false
+            }
+        ]
+    }
+]
