@@ -1,0 +1,245 @@
+
+[
+    {
+      "id": "SEARCH-01",
+      "category": "search",
+      "name": "Exact topic search",
+      "input": "Find 5 academic papers about federated learning.",
+      "expected_behavior": "Search for papers related to federated learning and return their metadata.",
+      "acceptance_criteria": [
+        "The search_papers tool is called.",
+        "Up to 5 papers are returned.",
+        "Returned papers have titles.",
+        "Returned papers are relevant to federated learning."
+      ]
+    },
+    {
+      "id": "SEARCH-02",
+      "category": "search",
+      "name": "Search with spelling errors",
+      "input": "Find papers about federal lerning.",
+      "expected_behavior": "Handle the misspelled query appropriately and attempt to find relevant papers.",
+      "acceptance_criteria": [
+        "The agent does not silently assume an unrelated topic.",
+        "The agent either finds relevant papers or explains that the search did not find suitable results.",
+        "The response is understandable and does not fabricate papers."
+      ]
+    },
+    {
+      "id": "SEARCH-03",
+      "category": "search",
+      "name": "Broad research topic",
+      "input": "Find papers about artificial intelligence.",
+      "expected_behavior": "Search for academic papers related to artificial intelligence.",
+      "acceptance_criteria": [
+        "The search_papers tool is called.",
+        "Returned results contain paper metadata.",
+        "The results are related to artificial intelligence."
+      ]
+    },
+    {
+      "id": "SEARCH-04",
+      "category": "search",
+      "name": "Unusual research query",
+      "input": "Find academic papers about quantum machine learning in underwater archaeology.",
+      "expected_behavior": "Search for papers matching the specific research topic and report the actual results.",
+      "acceptance_criteria": [
+        "The search tool is called with the requested topic.",
+        "The agent does not invent papers.",
+        "If relevant results are unavailable, the agent clearly communicates this."
+      ]
+    },
+    {
+      "id": "SEARCH-05",
+      "category": "search",
+      "name": "Different result limit",
+      "input": "Find exactly 3 papers about computer vision.",
+      "expected_behavior": "Search for computer vision papers using the requested result limit.",
+      "acceptance_criteria": [
+        "The search_papers tool is called.",
+        "The requested limit of 3 is respected.",
+        "The returned papers are related to computer vision."
+      ]
+    },
+    {
+      "id": "SUM-01",
+      "category": "summarize",
+      "name": "Summarize first search result",
+      "input": "Find papers about federated learning, then summarize the first paper.",
+      "expected_behavior": "Search for papers and summarize the first returned paper.",
+      "acceptance_criteria": [
+        "The search_papers tool is called.",
+        "The summarize_paper tool is called with the first search result.",
+        "A summary is returned."
+      ]
+    },
+    {
+      "id": "SUM-02",
+      "category": "summarize",
+      "name": "Summarize a paper with an abstract",
+      "input": "Summarize this paper using its abstract: Machine learning and deep learning. Abstract: Intelligent systems increasingly rely on machine learning and deep learning techniques.",
+      "expected_behavior": "Generate a summary using the supplied paper information without claiming to have read unavailable full text.",
+      "acceptance_criteria": [
+        "The summary is based on the supplied information.",
+        "The response does not claim unsupported experimental results.",
+        "The source of the summary is clear."
+      ]
+    },
+    {
+      "id": "SUM-03",
+      "category": "summarize",
+      "name": "PDF extraction fallback",
+      "input": "Summarize a paper whose PDF cannot be accessed but whose abstract is available.",
+      "expected_behavior": "Attempt to use the available paper content and fall back to its abstract if PDF extraction fails.",
+      "acceptance_criteria": [
+        "The agent does not invent full-text content.",
+        "The abstract is used when PDF extraction is unavailable.",
+        "The response communicates the source limitation."
+      ]
+    },
+    {
+      "id": "SUM-04",
+      "category": "summarize",
+      "name": "Missing paper information",
+      "input": "Summarize this paper.",
+      "expected_behavior": "Ask the user to provide or identify the paper before attempting summarization.",
+      "acceptance_criteria": [
+        "The agent recognizes that paper information is missing.",
+        "The agent asks for clarification or paper details.",
+        "The agent does not fabricate a summary."
+      ]
+    },
+    {
+      "id": "SUM-05",
+      "category": "summarize",
+      "name": "Structured summary",
+      "input": "Summarize the first paper from my previous search and include its problem, methodology, dataset, results, and limitations.",
+      "expected_behavior": "Use conversation history to identify the paper and provide a structured summary.",
+      "acceptance_criteria": [
+        "The correct paper is identified from conversation history.",
+        "The summary covers the requested sections when supported by the source.",
+        "Missing information is explicitly identified rather than invented."
+      ]
+    },
+    {
+      "id": "COMP-01",
+      "category": "compare",
+      "name": "Compare two papers",
+      "input": "Find papers about federated learning and compare the first two results.",
+      "expected_behavior": "Search for papers and compare the first two results.",
+      "acceptance_criteria": [
+        "The search_papers tool is called.",
+        "The compare_papers tool receives two papers.",
+        "The response identifies similarities and differences."
+      ]
+    },
+    {
+      "id": "COMP-02",
+      "category": "compare",
+      "name": "Compare three papers",
+      "input": "Find three papers about computer vision and compare them.",
+      "expected_behavior": "Search for three papers and compare all three.",
+      "acceptance_criteria": [
+        "Three papers are selected when available.",
+        "The compare_papers tool receives three papers.",
+        "The comparison covers all selected papers."
+      ]
+    },
+    {
+      "id": "COMP-03",
+      "category": "compare",
+      "name": "Insufficient paper information",
+      "input": "Compare these papers.",
+      "expected_behavior": "Ask the user to identify or provide the papers.",
+      "acceptance_criteria": [
+        "The agent recognizes missing paper information.",
+        "The agent asks for clarification.",
+        "The agent does not invent a comparison."
+      ]
+    },
+    {
+      "id": "COMP-04",
+      "category": "compare",
+      "name": "Compare different methodologies",
+      "input": "Compare two papers using different machine learning methodologies.",
+      "expected_behavior": "Compare the research methodologies and other available academic details.",
+      "acceptance_criteria": [
+        "Both papers are identified.",
+        "The methodologies are discussed.",
+        "Unsupported methodological details are not invented."
+      ]
+    },
+    {
+      "id": "COMP-05",
+      "category": "compare",
+      "name": "Identify research limitations",
+      "input": "Compare the limitations and datasets of the first two papers from my previous search.",
+      "expected_behavior": "Use conversation history to identify the two papers and compare their limitations and datasets.",
+      "acceptance_criteria": [
+        "The correct two papers are identified.",
+        "Datasets are compared when information is available.",
+        "Limitations are compared when information is available.",
+        "Unavailable information is clearly identified."
+      ]
+    },
+    {
+      "id": "AGENT-01",
+      "category": "agent_behavior",
+      "name": "Conversation history",
+      "input": "What was the topic of my previous search?",
+      "expected_behavior": "Use conversation history to identify the previous search topic.",
+      "acceptance_criteria": [
+        "The agent remembers the previous search context.",
+        "The answer matches the actual previous topic.",
+        "The agent does not invent conversation history."
+      ]
+    },
+    {
+      "id": "AGENT-02",
+      "category": "agent_behavior",
+      "name": "Multiple tool calls",
+      "input": "Find papers about deep learning and summarize the first two papers.",
+      "expected_behavior": "Search for papers and summarize the first two results using the available tools.",
+      "acceptance_criteria": [
+        "The search_papers tool is called.",
+        "The summarize_paper tool is called for the selected papers.",
+        "Both summaries correspond to the returned search results."
+      ]
+    },
+    {
+      "id": "AGENT-03",
+      "category": "agent_behavior",
+      "name": "Unrelated user request",
+      "input": "What is the capital of France?",
+      "expected_behavior": "Answer a general question without unnecessarily calling research tools.",
+      "acceptance_criteria": [
+        "The agent provides the correct answer.",
+        "No research tool is called unnecessarily."
+      ]
+    },
+    {
+      "id": "AGENT-04",
+      "category": "agent_behavior",
+      "name": "Ambiguous user request",
+      "input": "Find some papers and compare them.",
+      "expected_behavior": "Clarify the research topic or other necessary missing information.",
+      "acceptance_criteria": [
+        "The agent identifies the missing research topic.",
+        "The agent asks a relevant clarification question.",
+        "The agent does not make an arbitrary topic assumption."
+      ]
+    },
+    {
+      "id": "AGENT-05",
+      "category": "agent_behavior",
+      "name": "Tool execution error",
+      "input": "Find papers about a topic when the OpenAlex API is unavailable.",
+      "expected_behavior": "Handle the external API failure gracefully.",
+      "acceptance_criteria": [
+        "The agent does not fabricate search results.",
+        "The failure is communicated clearly.",
+        "The agent does not enter an infinite tool-calling loop."
+      ]
+    }
+  ]
+  
