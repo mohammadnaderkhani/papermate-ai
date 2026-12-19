@@ -40,22 +40,6 @@
                 "pdf_url_available": true
             },
             {
-                "id": "https://openalex.org/W3157850870",
-                "title": "Vulnerabilities in Federated Learning",
-                "type": "article",
-                "authors": [
-                    "Nader Bouacida",
-                    "Prasant Mohapatra"
-                ],
-                "year": 2021,
-                "doi": "https://doi.org/10.1109/access.2021.3075203",
-                "abstract": "With more regulations tackling the protection of users’ privacy-sensitive data in recent years, access to such data has become increasingly restricted. A new decentralized training paradigm, known as Federated Learning (FL), enables multiple clients located at different geographical locations to learn a machine learning model collaboratively without sharing their data. While FL has recently emerged as a promising solution to preserve users’ privacy, this new paradigm’s potential security implications may hinder its widespread adoption. The existing FL protocols exhibit new unique vulnerabilities that adversaries can exploit to compromise the trained model. FL is often preferred in learning environments where security and privacy are the key concerns. Therefore, it is crucial to raise awareness of the consequences resulting from the new threats to FL systems. To date, the security of traditional machine learning systems has been widely examined. However, many open challenges and complex questions are still surrounding FL security. In this paper, we bridge the gap in FL literature by providing a comprehensive survey of the unique security vulnerabilities exposed by the FL ecosystem. We highlight the vulnerabilities sources, key attacks on FL, defenses, as well as their unique challenges, and discuss promising future research directions towards more robust FL.",
-                "open_access": true,
-                "landing_page_url": "https://doi.org/10.1109/access.2021.3075203",
-                "pdf_url": "https://ieeexplore.ieee.org/ielx7/6287639/9312710/09411833.pdf",
-                "pdf_url_available": true
-            },
-            {
                 "id": "https://openalex.org/W4210960727",
                 "title": "Recent Advances on Federated Learning for Cybersecurity and Cybersecurity for Federated Learning for Internet of Things",
                 "type": "article",
@@ -70,6 +54,22 @@
                 "landing_page_url": "https://doi.org/10.1109/jiot.2022.3150363",
                 "pdf_url": null,
                 "pdf_url_available": false
+            },
+            {
+                "id": "https://openalex.org/W3157850870",
+                "title": "Vulnerabilities in Federated Learning",
+                "type": "article",
+                "authors": [
+                    "Nader Bouacida",
+                    "Prasant Mohapatra"
+                ],
+                "year": 2021,
+                "doi": "https://doi.org/10.1109/access.2021.3075203",
+                "abstract": "With more regulations tackling the protection of users’ privacy-sensitive data in recent years, access to such data has become increasingly restricted. A new decentralized training paradigm, known as Federated Learning (FL), enables multiple clients located at different geographical locations to learn a machine learning model collaboratively without sharing their data. While FL has recently emerged as a promising solution to preserve users’ privacy, this new paradigm’s potential security implications may hinder its widespread adoption. The existing FL protocols exhibit new unique vulnerabilities that adversaries can exploit to compromise the trained model. FL is often preferred in learning environments where security and privacy are the key concerns. Therefore, it is crucial to raise awareness of the consequences resulting from the new threats to FL systems. To date, the security of traditional machine learning systems has been widely examined. However, many open challenges and complex questions are still surrounding FL security. In this paper, we bridge the gap in FL literature by providing a comprehensive survey of the unique security vulnerabilities exposed by the FL ecosystem. We highlight the vulnerabilities sources, key attacks on FL, defenses, as well as their unique challenges, and discuss promising future research directions towards more robust FL.",
+                "open_access": true,
+                "landing_page_url": "https://doi.org/10.1109/access.2021.3075203",
+                "pdf_url": "https://ieeexplore.ieee.org/ielx7/6287639/9312710/09411833.pdf",
+                "pdf_url_available": true
             },
             {
                 "id": "https://openalex.org/W2995022099",
@@ -315,21 +315,18 @@
                 "pdf_url_available": false
             },
             {
-                "id": "https://openalex.org/W2153110463",
-                "title": "Computer vision and pattern recognition",
+                "id": "https://openalex.org/W4226286763",
+                "title": "Computer Vision in the Metaverse",
                 "type": "article",
                 "authors": [
-                    "Nanning Zheng",
-                    "George D. Loizou",
-                    "Xiaoyi Jiang",
-                    "Xuguang Lan",
-                    "Xuelong Li"
+                    "Kemal Gökhan Nalbant",
+                    "Şevval UYANIK"
                 ],
-                "year": 2007,
-                "doi": "https://doi.org/10.1080/00207160701303912",
-                "abstract": "\"Computer vision and pattern recognition.\" , 84(9), pp. 1265–1266 Additional informationNotes on contributorsNanning Zheng Email: nnzheng@mail.xjtu.edu.cn George Loizou Email: george@dcs.bbk.ac.uk Xuguang Lan Email: xglan@aiar.xjtu.edu.cn Xuelong Li Email: xuelong_li@ieee.org",
-                "open_access": false,
-                "landing_page_url": "https://doi.org/10.1080/00207160701303912",
+                "year": 2021,
+                "doi": null,
+                "abstract": "Metaverse is a rapidly developing new technology today. The purpose of this article is to examine this technology from a computer vision and general perspective. In this study, a comprehensive review of Metaverse concepts in computer vision has been made. Its history, process, techniques, architecture, advantages, and disadvantages are mentioned. The adaptation of Metaverse to life, the ideas of companies about this technological change, and how society will take place in Metaverse are also discussed. The future of Metaverse and what needs to be done to adapt to this technology are explained. As a result, since there are few studies in the literature, this article aims to be a review article that increases academic studies. © 2021, Izmir Academy Association. All rights reserved.",
+                "open_access": true,
+                "landing_page_url": "https://dergipark.org.tr/tr/pub/jmv/issue/67581/1051377",
                 "pdf_url": null,
                 "pdf_url_available": false
             }
