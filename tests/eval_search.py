@@ -181,6 +181,22 @@ def get_tool_calls(calls, tool_name):
     ]
 
 
+def has_openalex_quota_error(calls, history=None, error=None):
+    records = list(calls or [])
+
+    if isinstance(history, dict):
+        records.extend(history.get("seed_tool_calls", []))
+
+    error_messages = [str(error or "")]
+
+    for call in records:
+        error_messages.append(str(call.get("error", "")))
+
+    return any(
+        "daily budget exhausted" in message.lower()
+        for message in error_messages
+    )
+
 def is_clarification_response(response):
     keywords = [
         "which paper",
@@ -203,9 +219,15 @@ def is_clarification_response(response):
     return any(keyword in response for keyword in keywords)
 
 
-def evaluate_test(test, calls, response, error, function_tests):
+def evaluate_test(test, calls, response, error, function_tests, history=None):
     test_id = test["id"]
     evidence = []
+
+    if has_openalex_quota_error(calls,history=history,error=error):
+        return "BLOCKED", [
+            "OpenAlex daily API budget exhausted.",
+            "Test could not be evaluated because an external API quota was unavailable."
+        ]
 
     if error:
         return "FAIL", ["Execution error: " + str(error)]
@@ -456,7 +478,8 @@ def run_evaluation():
             result["tool_calls"],
             result["response"],
             result["error"],
-            function_tests
+            function_tests,
+            history=result["history_setup"]
         )
 
         result["status"] = status
@@ -476,6 +499,7 @@ def run_evaluation():
         "total": len(results),
         "pass": sum(r["status"] == "PASS" for r in results),
         "fail": sum(r["status"] == "FAIL" for r in results),
+        "blocked": sum(r["status"] == "BLOCKED" for r in results),
         "needs_manual_review": sum(
             r["status"] == "NEEDS_MANUAL_REVIEW"
             for r in results
@@ -499,6 +523,7 @@ def run_evaluation():
     print("Total:", summary["total"])
     print("PASS:", summary["pass"])
     print("FAIL:", summary["fail"])
+    print("BLOCKED:", summary["blocked"])
     print("NEEDS MANUAL REVIEW:", summary["needs_manual_review"])
     print("\nFunction-level tests:")
     print("PDF fallback:", function_tests["pdf_fallback"]["status"])
