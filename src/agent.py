@@ -87,10 +87,27 @@ class PaperMateAgent:
                     }
 
                 except Exception as error:
+                    error_message = str(error)
+
                     tool_result = {
                         "success": False,
-                        "error": str(error)
+                        "error": error_message
                     }
+
+                    if "daily budget exhausted" in error_message.lower():
+                        self.messages.append({
+                            "role": "tool",
+                            "tool_call_id": tool_call.id,
+                            "content": json.dumps(
+                                tool_result,
+                                ensure_ascii=False
+                            )
+                        })
+
+                        return (
+                            "OpenAlex daily API budget has been exhausted. "
+                            "Please try again after the daily quota resets."
+                        )
 
                 self.messages.append({
                     "role": "tool",
