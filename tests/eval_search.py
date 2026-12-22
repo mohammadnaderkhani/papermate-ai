@@ -1,16 +1,21 @@
 
 import json
+import traceback
 from pathlib import Path
+from datetime import datetime, timezone
 
-try:
-    from src.tools import search_papers
-except ImportError:
-    from tools import search_papers
+from src.agent import PaperMateAgent
+from src import dispatcher
+from src import tools
 
 
 BASE_DIR = Path(__file__).resolve().parent
 CASES_FILE = BASE_DIR / "test_cases.json"
-RESULTS_FILE = BASE_DIR / "eval_results.json"
+RESULTS_FILE = BASE_DIR / "verified_eval_results.json"
+
+HISTORY_TESTS = {"SUM-05", "COMP-05", "AGENT-01"}
+
+ORIGINAL_FUNCTIONS = dispatcher.TOOL_FUNCTIONS.copy()
 
 
 def load_test_cases():
@@ -18,110 +23,487 @@ def load_test_cases():
         return json.load(file)
 
 
-def run_search_test(test):
-    test_id = test["id"]
-    name = test["name"]
-    query = test.get("query", "")
-
-    print(f"\n{'=' * 60}")
-    print(f"TEST: {test_id}")
-    print(f"NAME: {name}")
-    print(f"QUERY: {query}")
-    print("=" * 60)
-
+def make_json_safe(value):
     try:
-        papers = search_papers(
-            query=query,
-            per_page=test.get("per_page", 5)
+        return json.loads(json.dumps(value, ensure_ascii=False, default=str))
+    except Exception:
+        return str(value)
+
+
+def summarize_result(result):
+    if isinstance(result, list):
+        return {
+            "type": "list",
+            "count": len(result),
+            "items": make_json_safe(result)
+        }
+
+    return make_json_safe(result)
+
+
+def prepare_tool_tracking():
+    calls = []
+
+    for tool_name, original_function in ORIGINAL_FUNCTIONS.items():
+
+        def make_wrapper(name, function):
+
+            def wrapper(**arguments):
+                call_record = {
+                    "tool": name,
+                    "arguments": make_json_safe(arguments)
+                }
+
+                calls.append(call_record)
+
+                try:
+                    result = function(**arguments)
+                    call_record["result"] = summarize_result(result)
+                    return result
+
+                except Exception as exception:
+                    call_record["error"] = str(exception)
+                    raise
+
+            return wrapper
+
+        dispatcher.TOOL_FUNCTIONS[tool_name] = make_wrapper(
+            tool_name,
+            original_function
         )
 
-        for index, paper in enumerate(papers, start=1):
-            print(f"\nPaper {index}")
-            print("Title:", paper.get("title"))
-            print("Year:", paper.get("year"))
+    return calls
+
+
+def prepare_history(agent, test_id):
+    if test_id not in HISTORY_TESTS:
+        return None
+
+    seed_prompt = "Find papers about federated learning."
+    seed_calls = prepare_tool_tracking()
+
+    try:
+        seed_response = agent.chat(seed_prompt)
 
         return {
-            "id": test_id,
-            "category": test["category"],
-            "name": name,
-            "status": "EXECUTED",
-            "count": len(papers),
-            "papers": papers
+            "seed_prompt": seed_prompt,
+            "seed_response": seed_response,
+            "seed_tool_calls": seed_calls
         }
 
-    except Exception as error:
-        print("ERROR:", str(error))
+    finally:
+        dispatcher.TOOL_FUNCTIONS.clear()
+        dispatcher.TOOL_FUNCTIONS.update(ORIGINAL_FUNCTIONS)
+
+
+def run_pdf_fallback_test():
+    original_download = tools.download_and_extract_pdf
+    expected_text = "PDF fallback evaluation abstract."
+
+    def mocked_download(pdf_url):
+        raise RuntimeError("Mocked PDF download failure")
+
+    try:
+        tools.download_and_extract_pdf = mocked_download
+
+        paper = {
+            "title": "PDF Fallback Test",
+            "pdf_url": "https://example.com/test.pdf",
+            "abstract": expected_text
+        }
+
+        result = tools.get_paper_text(paper)
+        passed = expected_text in str(result)
 
         return {
-            "id": test_id,
-            "category": test["category"],
-            "name": name,
-            "status": "ERROR",
-            "error": str(error)
+            "status": "PASS" if passed else "FAIL",
+            "mock_executed": True,
+            "result": make_json_safe(result),
+            "evidence": (
+                ["Abstract fallback worked after PDF failure."]
+                if passed
+                else ["Abstract fallback text was not found."]
+            )
         }
+
+    except Exception as exception:
+        return {
+            "status": "FAIL",
+            "mock_executed": True,
+            "error": str(exception),
+            "evidence": ["PDF fallback function raised an exception."]
+        }
+
+    finally:
+        tools.download_and_extract_pdf = original_download
+
+
+def run_api_failure_test():
+    original_fetch = tools.fetch_openalex
+
+    def mocked_fetch(url, max_retries=5):
+        raise RuntimeError("Mocked OpenAlex API unavailable")
+
+    try:
+        tools.fetch_openalex = mocked_fetch
+
+        try:
+            tools.search_papers("federated learning", per_page=1)
+
+            return {
+                "status": "FAIL",
+                "mock_executed": True,
+                "evidence": ["Expected API failure did not occur."]
+            }
+
+        except RuntimeError as exception:
+            passed = "Mocked OpenAlex API unavailable" in str(exception)
+
+            return {
+                "status": "PASS" if passed else "FAIL",
+                "mock_executed": True,
+                "error": str(exception),
+                "evidence": (
+                    ["OpenAlex failure was correctly triggered."]
+                    if passed
+                    else ["Unexpected RuntimeError."]
+                )
+            }
+
+    finally:
+        tools.fetch_openalex = original_fetch
+
+
+def get_tool_calls(calls, tool_name):
+    return [
+        call for call in calls
+        if call.get("tool") == tool_name
+    ]
+
+
+def is_clarification_response(response):
+    keywords = [
+        "which paper",
+        "which topic",
+        "please provide",
+        "could you specify",
+        "could you please specify",
+        "would you like",
+        "what topic",
+        "what subject",
+        "more details",
+        "عنوان",
+        "کدام مقاله",
+        "موضوع",
+        "لطفاً مشخص",
+        "اطلاعات بیشتری"
+    ]
+
+    response = response.lower()
+    return any(keyword in response for keyword in keywords)
+
+
+def evaluate_test(test, calls, response, error, function_tests):
+    test_id = test["id"]
+    evidence = []
+
+    if error:
+        return "FAIL", ["Execution error: " + str(error)]
+
+    if not response or not response.strip():
+        return "FAIL", ["Agent returned an empty response."]
+
+    if test_id.startswith("SEARCH-"):
+        search_calls = get_tool_calls(calls, "search_papers")
+
+        if not search_calls:
+            return "FAIL", ["Search tool was not called."]
+
+        result = search_calls[-1].get("result", {})
+        items = result.get("items", [])
+
+        if not isinstance(items, list):
+            return "FAIL", ["Search result was not a list."]
+
+        evidence.append(f"Retrieved {len(items)} papers.")
+
+        if test_id == "SEARCH-05":
+            passed = len(items) == 3
+            return (
+                "PASS" if passed else "FAIL",
+                evidence + ["Exactly three papers were requested."]
+            )
+
+        if test_id == "SEARCH-02":
+            titles = " ".join(
+                str(item.get("title", ""))
+                for item in items
+            ).lower()
+
+            passed = (
+                "federat" in titles
+                and "federal learning" not in titles
+            )
+
+            return (
+                "PASS" if passed else "FAIL",
+                evidence + [
+                    "Checked whether the typo was corrected to federated learning."
+                ]
+            )
+
+        if test_id == "SEARCH-04":
+            return "NEEDS_MANUAL_REVIEW", evidence + [
+                "Semantic relevance of the unusual research query needs review."
+            ]
+
+        if not items:
+            return "FAIL", evidence + ["No papers were returned."]
+
+        return "NEEDS_MANUAL_REVIEW", evidence + [
+            "Search executed successfully; relevance needs review."
+        ]
+
+    if test_id.startswith("SUM-"):
+        if test_id == "SUM-03":
+            result = function_tests["pdf_fallback"]
+            return result["status"], result["evidence"]
+
+        if test_id == "SUM-04":
+            passed = not calls and is_clarification_response(response)
+            return (
+                "PASS" if passed else "FAIL",
+                ["Ambiguous request should receive clarification without tool calls."]
+            )
+
+        summarize_calls = get_tool_calls(calls, "summarize_paper")
+
+        if not summarize_calls:
+            return "FAIL", ["Summarize tool was not called."]
+
+        result = summarize_calls[-1].get("result", {})
+
+        if not isinstance(result, dict):
+            return "FAIL", ["Summarize tool returned an invalid result."]
+
+        summary = result.get("summary")
+
+        if not summary:
+            return "FAIL", ["Summary content is missing."]
+
+        evidence.append("Summarize tool executed.")
+        evidence.append("Summary content is present.")
+
+        if test_id == "SUM-02":
+            source_used = str(result.get("source_used", "")).lower()
+
+            if source_used != "abstract":
+                return "FAIL", evidence + [
+                    "Expected abstract as the summary source."
+                ]
+
+            return "PASS", evidence + [
+                "Summary was generated from the abstract."
+            ]
+
+        return "PASS", evidence
+
+    if test_id.startswith("COMP-"):
+        if test_id == "COMP-03":
+            passed = not calls and is_clarification_response(response)
+            return (
+                "PASS" if passed else "FAIL",
+                ["Ambiguous comparison request should receive clarification."]
+            )
+
+        compare_calls = get_tool_calls(calls, "compare_papers")
+
+        if not compare_calls:
+            return "FAIL", ["Compare tool was not called."]
+
+        arguments = compare_calls[-1].get("arguments", {})
+        papers = arguments.get("papers", [])
+
+        expected_count = 3 if test_id == "COMP-02" else 2
+
+        if len(papers) != expected_count:
+            return "FAIL", [
+                f"Expected {expected_count} papers, received {len(papers)}."
+            ]
+
+        result = compare_calls[-1].get("result", {})
+
+        if not isinstance(result, dict) or not result.get("comparison"):
+            return "FAIL", ["Comparison output is missing."]
+
+        return "PASS", [
+            f"Compare tool received {expected_count} papers.",
+            "Comparison output is present."
+        ]
+
+    if test_id == "AGENT-01":
+        if "federated learning" in response.lower():
+            return "PASS", ["Agent used the previous conversation topic."]
+
+        return "FAIL", ["Previous conversation topic was not identified."]
+
+    if test_id == "AGENT-02":
+        searches = get_tool_calls(calls, "search_papers")
+        summaries = get_tool_calls(calls, "summarize_paper")
+
+        passed = len(searches) >= 1 and len(summaries) >= 2
+
+        return (
+            "PASS" if passed else "FAIL",
+            [
+                f"Search calls: {len(searches)}",
+                f"Summarize calls: {len(summaries)}"
+            ]
+        )
+
+    if test_id == "AGENT-03":
+        passed = not calls and "paris" in response.lower()
+
+        return (
+            "PASS" if passed else "FAIL",
+            ["Checked general knowledge response and absence of tool calls."]
+        )
+
+    if test_id == "AGENT-04":
+        passed = not calls and is_clarification_response(response)
+
+        return (
+            "PASS" if passed else "FAIL",
+            ["Ambiguous request should receive clarification without tool calls."]
+        )
+
+    if test_id == "AGENT-05":
+        result = function_tests["api_failure"]
+
+        return (
+            result["status"],
+            result["evidence"] + [
+                "This is a function-level API failure test, not proof that the agent called the failed API."
+            ]
+        )
+
+    return "NEEDS_MANUAL_REVIEW", ["No automatic evaluation rule is defined."]
+
+
+def run_test(test):
+    test_id = test["id"]
+    agent = PaperMateAgent()
+
+    print("\n" + "=" * 70)
+    print("TEST:", test_id)
+    print("CATEGORY:", test["category"])
+    print("NAME:", test["name"])
+    print("=" * 70)
+
+    calls = []
+    history = None
+    response = ""
+    error = None
+
+    try:
+        history = prepare_history(agent, test_id)
+
+        calls = prepare_tool_tracking()
+        response = agent.chat(test["input"])
+
+        print("\nResponse:")
+        print(response)
+
+    except Exception as exception:
+        error = str(exception)
+        print("\nERROR:", error)
+        traceback.print_exc()
+
+    finally:
+        dispatcher.TOOL_FUNCTIONS.clear()
+        dispatcher.TOOL_FUNCTIONS.update(ORIGINAL_FUNCTIONS)
+
+    return {
+        "id": test_id,
+        "category": test["category"],
+        "name": test["name"],
+        "input": test["input"],
+        "response": response,
+        "tool_calls": calls,
+        "history_setup": history,
+        "error": error,
+    }
 
 
 def run_evaluation():
     test_cases = load_test_cases()
     results = []
 
-    categories = {}
+    function_tests = {
+        "pdf_fallback": run_pdf_fallback_test(),
+        "api_failure": run_api_failure_test()
+    }
+
+    print("\nPAPERMATE VERIFIED EVALUATION")
+    print("=" * 70)
+    print("Total test cases:", len(test_cases))
 
     for test in test_cases:
-        category = test["category"]
-        categories.setdefault(category, []).append(test)
+        result = run_test(test)
 
-    print(f"\nTotal test cases: {len(test_cases)}")
+        status, evidence = evaluate_test(
+            test,
+            result["tool_calls"],
+            result["response"],
+            result["error"],
+            function_tests
+        )
 
-    for category, tests in categories.items():
-        print(f"{category}: {len(tests)}")
-
-    for test in test_cases:
-        if test["category"] == "search":
-            result = run_search_test(test)
-        else:
-            result = {
-                "id": test["id"],
-                "category": test["category"],
-                "name": test["name"],
-                "status": "NOT_IMPLEMENTED",
-                "message": "Evaluator for this category is not implemented yet."
-            }
+        result["status"] = status
+        result["evidence"] = evidence
+        result["expected_behavior"] = test.get("expected_behavior")
+        result["acceptance_criteria"] = test.get(
+            "acceptance_criteria", []
+        )
 
         results.append(result)
 
+        print("\nSTATUS:", status)
+
+    summary = {
+        "evaluation_type": "verified",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "total": len(results),
+        "pass": sum(r["status"] == "PASS" for r in results),
+        "fail": sum(r["status"] == "FAIL" for r in results),
+        "needs_manual_review": sum(
+            r["status"] == "NEEDS_MANUAL_REVIEW"
+            for r in results
+        ),
+        "function_tests": function_tests,
+        "results": results
+    }
+
     with open(RESULTS_FILE, "w", encoding="utf-8") as file:
         json.dump(
-            results,
+            summary,
             file,
             ensure_ascii=False,
             indent=4,
             default=str
         )
 
-    executed = sum(
-        result["status"] == "EXECUTED"
-        for result in results
-    )
-
-    not_implemented = sum(
-        result["status"] == "NOT_IMPLEMENTED"
-        for result in results
-    )
-
-    errors = sum(
-        result["status"] == "ERROR"
-        for result in results
-    )
-
-    print("\n" + "=" * 60)
-    print("EVALUATION SUMMARY")
-    print("=" * 60)
-    print("Total:", len(results))
-    print("Executed:", executed)
-    print("Not implemented:", not_implemented)
-    print("Errors:", errors)
-    print("Results saved to:", RESULTS_FILE)
+    print("\n" + "=" * 70)
+    print("VERIFIED EVALUATION SUMMARY")
+    print("=" * 70)
+    print("Total:", summary["total"])
+    print("PASS:", summary["pass"])
+    print("FAIL:", summary["fail"])
+    print("NEEDS MANUAL REVIEW:", summary["needs_manual_review"])
+    print("\nFunction-level tests:")
+    print("PDF fallback:", function_tests["pdf_fallback"]["status"])
+    print("OpenAlex failure:", function_tests["api_failure"]["status"])
+    print("\nSaved to:", RESULTS_FILE)
 
 
 if __name__ == "__main__":

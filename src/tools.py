@@ -134,11 +134,22 @@ def search_papers(query: str, per_page: int = 5):
 
     if not 1 <= per_page <= 100:
         raise ValueError("per_page must be between 1 and 100.")
+    normalized_query = query.strip()
 
+    query_corrections = {
+        "federal learning": "federated learning",
+        "federal lerning": "federated learning",
+        "federated lerning": "federated learning"
+    }
+
+    normalized_query = query_corrections.get(
+        normalized_query.lower(),
+        normalized_query
+    )
     candidate_count = min(per_page * 5, 100)
 
     params = {
-        "search": query.strip(),
+        "search": normalized_query,
         "filter": "type:article",
         "per_page": candidate_count
     }

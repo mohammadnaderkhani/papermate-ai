@@ -161,12 +161,15 @@
       "id": "COMP-04",
       "category": "compare",
       "name": "Compare different methodologies",
-      "input": "Compare two papers using different machine learning methodologies.",
-      "expected_behavior": "Compare the research methodologies and other available academic details.",
+      "input": "Find two research papers on federated learning that use different machine learning methodologies, and compare their methodologies and other available academic details.",
+      "expected_behavior": "Find two relevant papers on federated learning and compare their research methodologies and other available academic details.",
       "acceptance_criteria": [
-        "Both papers are identified.",
-        "The methodologies are discussed.",
-        "Unsupported methodological details are not invented."
+        "Two relevant papers on federated learning are identified.",
+        "Both papers are summarized before comparison, if necessary.",
+        "The methodologies of both papers are discussed.",
+        "The comparison is based on available academic information.",
+        "Unsupported methodological details are not invented.",
+        "The compare_papers tool is executed."
       ]
     },
     {
