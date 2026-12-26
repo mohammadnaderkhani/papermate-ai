@@ -1,76 +1,85 @@
 # PaperMate AI
 
-**Your AI-Powered Academic Research Assistant**
+**An AI-Powered Academic Research Assistant**
 
-PaperMate AI is an LLM-powered research assistant designed to help students find, understand, and compare academic research papers.
+PaperMate AI is an LLM-powered research assistant designed to help students discover, understand, and compare academic research papers.
 
-The project uses an AI Agent equipped with three tools to support common academic research tasks.
+It uses an AI Agent equipped with three specialized tools to support academic research workflows through a conversational interface.
 
 ## Features
 
-### 1. Search Academic Papers
-- Search for academic papers using keywords and research topics.
-- Retrieve paper metadata from OpenAlex.
-- Display titles, authors, publication years, abstracts, DOIs, and available PDF links.
+### 1. Academic Paper Search
+- Search academic papers using research topics and keywords.
+- Retrieve academic metadata from the OpenAlex API.
+- Display paper titles, authors, publication years, abstracts, DOIs, and available PDF links.
+- Handle spelling variations and search errors.
+- Prioritize papers with available abstracts.
 
-### 2. Summarize Research Papers
+### 2. Research Paper Summarization
 - Extract text from accessible PDF files.
-- Use abstracts when full-text extraction is unavailable.
+- Automatically fall back to the paper abstract when full-text extraction is unavailable.
 - Generate structured summaries containing:
   - Research Problem
   - Methodology
   - Dataset
   - Results
   - Limitations
+- Identify missing information instead of inventing research findings.
 
-### 3. Compare Research Papers
+### 3. Research Paper Comparison
 - Compare two or three research papers.
 - Analyze their research problems, methodologies, models, datasets, and results.
-- Identify similarities, differences, and limitations.
+- Identify similarities, differences, and research limitations.
+- Generate structured comparative analysis.
 
 ### 4. Conversational AI Agent
 - Maintain conversation history.
-- Decide when to call available tools.
+- Decide which tools are needed to fulfill user requests.
 - Execute multiple tool calls when necessary.
-- Return responses based on tool results.
+- Use tool results to generate responses.
+- Support multi-step research workflows.
 
+### 5. Web-Based Chat Interface
+- Interactive chat interface built with Streamlit.
+- Conversational interaction with PaperMate.
+- Session-based conversation history.
+- Simple and user-friendly interface.
 
 ## System Architecture
 
+PaperMate follows a tool-using LLM Agent architecture.
+
 ```mermaid
 flowchart TD
-    A([User]) --> B[PaperMate Agent]
-    B --> C[LLM]
-    C --> D{Agent Loop}
-    D --> E[Dispatcher]
+    A([User]) --> B[Streamlit UI / CLI]
+    B --> C[PaperMate Agent]
+    C --> D[LLM]
+    D --> E{Agent Loop}
+    E --> F[Tool Dispatcher]
 
-    E --> F[Search Papers]
-    E --> G[Summarize Paper]
-    E --> H[Compare Papers]
+    F --> G[Search Papers]
+    F --> H[Summarize Paper]
+    F --> I[Compare Papers]
 
-    F --> I[(OpenAlex API)]
-    G --> J[PDF / Abstract]
-    H --> K[LLM]
+    G --> J[(OpenAlex API)]
+    H --> K[PDF / Abstract Extraction]
+    I --> D
 
-    I --> L[Tool Results]
-    J --> L
+    J --> L[Tool Results]
     K --> L
+    L --> E
 
-    L --> D
-    D --> M[LLM Response]
-    M --> N([User])
-
-    classDef user fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
-    classDef core fill:#e0e7ff,stroke:#4f46e5,color:#312e81
-    classDef tool fill:#dcfce7,stroke:#16a34a,color:#14532d
-    classDef data fill:#fef3c7,stroke:#d97706,color:#78350f
-
-    class A,N user
-    class B,C,D,E,M core
-    class F,G,H tool
-    class I,J,K,L data
+    E --> M[Final Response]
+    M --> B
 ```
 
+### Agent Tools
+
+| Tool | Description |
+|---|---|
+| `search_papers` | Finds academic papers using OpenAlex. |
+| `summarize_paper` | Generates structured summaries of research papers. |
+| `compare_papers` | Compares two or three summarized research papers. |
 
 ## Project Structure
 
@@ -78,54 +87,49 @@ flowchart TD
 papermate-ai/
 │
 ├── src/
-│   ├── tools.py
+│   ├── agent.py
+│   ├── dispatcher.py
 │   ├── prompts.py
 │   ├── schemas.py
-│   ├── dispatcher.py
-│   ├── agent.py
-│   ├── main.py
-│   └── test_tool_call.py
+│   ├── tools.py
+│   └── main.py
 │
 ├── tests/
-│   └── eval_search.py
+│   ├── test_cases.json
+│   ├── test_quota_handling.py
+│   ├── eval_search.py
+│   └── verified_eval_results.json
+│
+├── ui/
+│   └── app.py
+│
+├── .streamlit/
+│   └── config.toml
 │
 ├── data/
 │
-├── .env
 ├── .env.example
 ├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
 
-### Main Components
-
-| File | Responsibility |
-|---|---|
-| `tools.py` | Implements the three research tools and supporting functions. |
-| `prompts.py` | Contains system and task-specific prompts. |
-| `schemas.py` | Defines tool-calling schemas. |
-| `dispatcher.py` | Maps tool names to executable functions. |
-| `agent.py` | Implements the Agent Loop and conversation history. |
-| `main.py` | Provides the terminal-based interface. |
-| `test_tool_call.py` | Tests LLM tool-calling functionality. |
-| `tests/eval_search.py` | Runs initial search evaluation scenarios. |
-
 ## Technologies
 
-- Python 3.11
-- OpenAI Python SDK
-- OpenAI-compatible LLM API
-- OpenAlex API
-- PyMuPDF
-- python-dotenv
+- **Python** – Core programming language.
+- **OpenAI Python SDK** – Communication with an OpenAI-compatible LLM service.
+- **OpenAlex API** – Academic paper discovery and metadata retrieval.
+- **PyMuPDF** – PDF text extraction.
+- **python-dotenv** – Environment variable management.
+- **Streamlit** – Web-based chat interface.
+- **Pytest** – Automated testing.
 
 ## Installation
 
 ### 1. Clone the repository
 
 ```bash
-git clone <https://github.com/mohammadnaderkhani/papermate-ai>
+git clone https://github.com/mohammadnaderkhani/papermate-ai.git
 cd papermate-ai
 ```
 
@@ -143,17 +147,25 @@ python -m venv papermate
 .\papermate\Scripts\Activate.ps1
 ```
 
+**Linux / macOS:**
+
+```bash
+source papermate/bin/activate
+```
+
 ### 4. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Environment Variables
+## Environment Configuration
 
 Create a `.env` file in the project root directory.
 
-Add the following variables:
+You can use `.env.example` as a template.
+
+Configure the following variables:
 
 ```env
 LLM_BASE_URL=your_llm_base_url
@@ -162,106 +174,126 @@ LLM_MODEL=your_model_name
 OPENALEX_API_KEY=your_openalex_api_key
 ```
 
-The OpenAlex API key is optional. The API can also be used without one, subject to its applicable usage limits.
-
-**Important:** Never commit your `.env` file or expose API keys publicly.
+**Notes:**
+- The LLM configuration is required to run PaperMate.
+- The OpenAlex API key is optional.
+- OpenAlex can also be accessed without an API key, subject to its usage limits.
+- Never commit your `.env` file or expose API keys publicly.
 
 ## Running PaperMate
 
-Activate the virtual environment and run:
+### Web Interface
+
+Start the Streamlit application:
+
+```bash
+streamlit run ui/app.py
+```
+
+Open the local URL displayed in the terminal.
+
+### Terminal Interface
+
+Run the command-line application:
 
 ```bash
 python -m src.main
 ```
 
-You can then interact with PaperMate through the terminal.
+You can then interact with PaperMate directly through the terminal.
 
-Example requests:
+### Example Requests
 
 ```text
-Find 5 papers about Federated Learning.
+Find 5 academic papers about federated learning.
 
 Summarize the first paper.
 
 Compare the first two papers.
 
-Find papers about Computer Vision.
+Find papers about computer vision.
 ```
 
-Type `exit` or `quit` to end the conversation.
+Type `exit` or `quit` to end the terminal session.
 
 ## Evaluation
 
-PaperMate is being evaluated through a structured evaluation process.
-
-The evaluation plan includes 20 test cases across four categories:
+PaperMate includes a structured evaluation suite with **20 test scenarios** across four categories:
 
 1. Academic paper search
-2. Paper summarization
-3. Paper comparison
+2. Research paper summarization
+3. Research paper comparison
 4. Agent behavior and conversation management
 
-Each test case includes:
+Each test case defines expected behavior and evaluation criteria.
 
-- User input
-- Expected behavior
-- Acceptance criteria
-- Initial execution results
-- Evaluation decision
-- Re-evaluation results after improvements
+The evaluation system supports the following statuses:
 
-The initial search evaluation currently includes three scenarios:
+| Status | Description |
+|---|---|
+| PASS | The test satisfies its evaluation criteria. |
+| FAIL | The test does not satisfy its evaluation criteria. |
+| BLOCKED | Execution is prevented by an external limitation, such as an API quota. |
+| NEEDS_MANUAL_REVIEW | Human verification is required. |
 
-- Exact topic search
-- Search with spelling errors
-- Search for a different research topic
-
-Run the initial search evaluation using:
+### Run the Evaluation Suite
 
 ```bash
 python -m tests.eval_search
 ```
 
-Results are saved in:
+### Run Individual Tests
 
-```text
-tests/eval_results.json
+```bash
+python -m pytest tests/test_quota_handling.py -v
 ```
 
-The evaluation process is ongoing. The initial results will be used as a baseline for measuring future improvements.
+Evaluation results are saved in:
+
+```text
+tests/verified_eval_results.json
+```
+
+Some research relevance and response-quality criteria require manual review because they cannot be reliably determined through simple automated checks.
 
 ## Current Development Status
 
 | Component | Status |
 |---|---|
 | OpenAlex integration | Implemented |
-| Paper search tool | Implemented |
-| Paper summarization tool | Implemented |
-| Paper comparison tool | Implemented |
-| Tool-calling schemas | Implemented |
-| Dispatcher | Implemented |
+| Academic paper search | Implemented |
+| Paper summarization | Implemented |
+| Paper comparison | Implemented |
+| LLM tool calling | Implemented |
 | Agent Loop | Implemented |
 | Conversation history | Implemented |
+| API error and quota handling | Implemented |
+| Streamlit web interface | Implemented |
 | Terminal interface | Implemented |
-| Initial search evaluation | Started |
-| Full 20-test evaluation | In progress |
-| Agent improvements and re-evaluation | Pending |
-| Graphical user interface | Planned |
+| 20-scenario evaluation suite | Implemented |
 
-## Future Improvements
+## Limitations
 
-- Improve search relevance and typo handling.
-- Expand automated evaluation coverage.
-- Improve error handling and response reliability.
-- Build a graphical chat interface.
-- Improve academic source traceability.
+- Search relevance depends on the metadata and abstracts available through OpenAlex.
+- Full-text summarization depends on PDF accessibility and extraction quality.
+- Abstract-based summaries may not contain all methodological or experimental details.
+- LLM-generated summaries and comparisons should be verified against the original research papers.
+- External API availability and rate limits may affect search operations.
 
 ## Data Source
 
-PaperMate uses [OpenAlex](https://openalex.org/) to retrieve academic research metadata.
+PaperMate uses [OpenAlex](https://openalex.org/) as its academic metadata source.
+
+## Future Improvements
+
+- Improve academic search relevance.
+- Expand automated evaluation coverage.
+- Improve PDF extraction reliability.
+- Add source traceability and citation support.
+- Enhance the user interface and research workflow.
 
 ## Project Goal
 
-The goal of PaperMate is to explore how LLM-based agents can use external tools to support academic research workflows.
+PaperMate AI explores how LLM-based agents and external tools can support academic research workflows.
 
-This project is being developed as part of an AI learning and portfolio-building journey.
+The project was developed as part of an AI learning and portfolio-building journey.
