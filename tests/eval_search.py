@@ -1,5 +1,6 @@
 
 import json
+import re
 import traceback
 from pathlib import Path
 from datetime import datetime, timezone
@@ -17,6 +18,26 @@ HISTORY_TESTS = {"SUM-05", "COMP-05", "AGENT-01"}
 
 ORIGINAL_FUNCTIONS = dispatcher.TOOL_FUNCTIONS.copy()
 
+SUMMARY_SECTIONS = [
+    "Research Problem",
+    "Methodology",
+    "Dataset",
+    "Results",
+    "Limitations"
+]
+
+COMPARISON_SECTIONS = [
+    "Research Problem",
+    "Methodology",
+    "Models and Algorithms",
+    "Datasets",
+    "Results",
+    "Limitations",
+    "Similarities",
+    "Differences",
+    "Final Analysis"
+]
+
 
 def load_test_cases():
     with open(CASES_FILE, "r", encoding="utf-8") as file:
@@ -25,7 +46,9 @@ def load_test_cases():
 
 def make_json_safe(value):
     try:
-        return json.loads(json.dumps(value, ensure_ascii=False, default=str))
+        return json.loads(
+            json.dumps(value, ensure_ascii=False, default=str)
+        )
     except Exception:
         return str(value)
 
@@ -197,6 +220,7 @@ def has_openalex_quota_error(calls, history=None, error=None):
         for message in error_messages
     )
 
+
 def is_clarification_response(response):
     keywords = [
         "which paper",
@@ -208,22 +232,65 @@ def is_clarification_response(response):
         "what topic",
         "what subject",
         "more details",
-        "عنوان",
         "کدام مقاله",
-        "موضوع",
+        "کدام موضوع",
         "لطفاً مشخص",
-        "اطلاعات بیشتری"
+        "لطفا مشخص",
+        "اطلاعات بیشتر",
+        "موضوع مورد نظر",
+        "could you please clarify",
+        "clarify the specific topic",
     ]
 
-    response = response.lower()
+    response = str(response or "").lower()
+
     return any(keyword in response for keyword in keywords)
 
 
-def evaluate_test(test, calls, response, error, function_tests, history=None):
+def has_required_sections(text, required_sections):
+    if not isinstance(text, str) or not text.strip():
+        return False, []
+
+    normalized = re.sub(r"[*_`#]", "", text.lower())
+    missing_sections = []
+
+    for section in required_sections:
+        pattern = (
+            r"(?im)^\s*(?:\d+[\.\)]\s*)?"
+            + re.escape(section.lower())
+            + r"\s*:?\s*"
+        )
+
+        if not re.search(pattern, normalized):
+            missing_sections.append(section)
+
+    return len(missing_sections) == 0, missing_sections
+
+
+def normalize_title(title):
+    return re.sub(
+        r"\s+",
+        " ",
+        str(title or "")
+    ).strip().lower()
+
+
+def evaluate_test(
+    test,
+    calls,
+    response,
+    error,
+    function_tests,
+    history=None
+):
     test_id = test["id"]
     evidence = []
 
-    if has_openalex_quota_error(calls,history=history,error=error):
+    if has_openalex_quota_error(
+        calls,
+        history=history,
+        error=error
+    ):
         return "BLOCKED", [
             "OpenAlex daily API budget exhausted.",
             "Test could not be evaluated because an external API quota was unavailable."
@@ -251,9 +318,12 @@ def evaluate_test(test, calls, response, error, function_tests, history=None):
 
         if test_id == "SEARCH-05":
             passed = len(items) == 3
+
             return (
                 "PASS" if passed else "FAIL",
-                evidence + ["Exactly three papers were requested."]
+                evidence + [
+                    "Exactly three papers were returned."
+                ]
             )
 
         if test_id == "SEARCH-02":
@@ -280,7 +350,9 @@ def evaluate_test(test, calls, response, error, function_tests, history=None):
             ]
 
         if not items:
-            return "FAIL", evidence + ["No papers were returned."]
+            return "FAIL", evidence + [
+                "No papers were returned."
+            ]
 
         return "NEEDS_MANUAL_REVIEW", evidence + [
             "Search executed successfully; relevance needs review."
@@ -289,64 +361,111 @@ def evaluate_test(test, calls, response, error, function_tests, history=None):
     if test_id.startswith("SUM-"):
         if test_id == "SUM-03":
             result = function_tests["pdf_fallback"]
-            return result["status"], result["evidence"]
 
-        if test_id == "SUM-04":
-            passed = not calls and is_clarification_response(response)
             return (
-                "PASS" if passed else "FAIL",
-                ["Ambiguous request should receive clarification without tool calls."]
+                result["status"],
+                result["evidence"]
             )
 
-        summarize_calls = get_tool_calls(calls, "summarize_paper")
+        if test_id == "SUM-04":
+            passed = (
+                not calls
+                and is_clarification_response(response)
+            )
+
+            return (
+                "PASS" if passed else "FAIL",
+                [
+                    "Ambiguous request should receive clarification without tool calls."
+                ]
+            )
+
+        summarize_calls = get_tool_calls(
+            calls,
+            "summarize_paper"
+        )
 
         if not summarize_calls:
-            return "FAIL", ["Summarize tool was not called."]
+            return "FAIL", [
+                "Summarize tool was not called."
+            ]
 
         result = summarize_calls[-1].get("result", {})
 
         if not isinstance(result, dict):
-            return "FAIL", ["Summarize tool returned an invalid result."]
+            return "FAIL", [
+                "Summarize tool returned an invalid result."
+            ]
 
         summary = result.get("summary")
 
         if not summary:
-            return "FAIL", ["Summary content is missing."]
+            return "FAIL", [
+                "Summary content is missing."
+            ]
 
-        evidence.append("Summarize tool executed.")
-        evidence.append("Summary content is present.")
+        evidence.append("Summarize tool executed successfully.")
+
+        passed, missing = has_required_sections(
+            summary,
+            SUMMARY_SECTIONS
+        )
+
+        if not passed:
+            return "FAIL", evidence + [
+                "Missing summary sections: " + ", ".join(missing)
+            ]
+
+        evidence.append(
+            "All five required summary sections are present."
+        )
 
         if test_id == "SUM-02":
-            source_used = str(result.get("source_used", "")).lower()
+            source_used = str(
+                result.get("source_used", "")
+            ).lower()
 
             if source_used != "abstract":
                 return "FAIL", evidence + [
                     "Expected abstract as the summary source."
                 ]
 
-            return "PASS", evidence + [
+            evidence.append(
                 "Summary was generated from the abstract."
-            ]
+            )
 
         return "PASS", evidence
 
     if test_id.startswith("COMP-"):
         if test_id == "COMP-03":
-            passed = not calls and is_clarification_response(response)
-            return (
-                "PASS" if passed else "FAIL",
-                ["Ambiguous comparison request should receive clarification."]
+            passed = (
+                not calls
+                and is_clarification_response(response)
             )
 
-        compare_calls = get_tool_calls(calls, "compare_papers")
+            return (
+                "PASS" if passed else "FAIL",
+                [
+                    "Ambiguous comparison request should receive clarification."
+                ]
+            )
+
+        compare_calls = get_tool_calls(
+            calls,
+            "compare_papers"
+        )
 
         if not compare_calls:
-            return "FAIL", ["Compare tool was not called."]
+            return "FAIL", [
+                "Compare tool was not called."
+            ]
 
         arguments = compare_calls[-1].get("arguments", {})
         papers = arguments.get("papers", [])
 
-        expected_count = 3 if test_id == "COMP-02" else 2
+        expected_count = (
+            3 if test_id == "COMP-02" else 2
+        )
 
         if len(papers) != expected_count:
             return "FAIL", [
@@ -355,48 +474,128 @@ def evaluate_test(test, calls, response, error, function_tests, history=None):
 
         result = compare_calls[-1].get("result", {})
 
-        if not isinstance(result, dict) or not result.get("comparison"):
-            return "FAIL", ["Comparison output is missing."]
+        if not isinstance(result, dict):
+            return "FAIL", [
+                "Comparison tool returned an invalid result."
+            ]
+
+        comparison = result.get("comparison")
+
+        if not comparison:
+            return "FAIL", [
+                "Comparison output is missing."
+            ]
+
+        passed, missing = has_required_sections(
+            comparison,
+            COMPARISON_SECTIONS
+        )
+
+        if not passed:
+            return "FAIL", [
+                "Missing comparison sections: " + ", ".join(missing)
+            ]
+
+        expected_titles = [
+            normalize_title(paper.get("title"))
+            for paper in papers
+        ]
+
+        actual_titles = [
+            normalize_title(title)
+            for title in result.get("paper_titles", [])
+        ]
+
+        if expected_titles != actual_titles:
+            return "FAIL", [
+                "Output paper titles do not match input paper titles."
+            ]
 
         return "PASS", [
             f"Compare tool received {expected_count} papers.",
-            "Comparison output is present."
+            "All nine required comparison sections are present.",
+            "Output paper titles match input paper titles."
         ]
 
     if test_id == "AGENT-01":
         if "federated learning" in response.lower():
-            return "PASS", ["Agent used the previous conversation topic."]
+            return "PASS", [
+                "Agent used the previous conversation topic."
+            ]
 
-        return "FAIL", ["Previous conversation topic was not identified."]
+        return "FAIL", [
+            "Previous conversation topic was not identified."
+        ]
 
     if test_id == "AGENT-02":
         searches = get_tool_calls(calls, "search_papers")
         summaries = get_tool_calls(calls, "summarize_paper")
 
-        passed = len(searches) >= 1 and len(summaries) >= 2
+        if not searches:
+            return "FAIL", [
+                "Search tool was not called."
+            ]
+
+        if len(summaries) < 2:
+            return "FAIL", [
+                f"Expected at least two summaries, received {len(summaries)}."
+            ]
+
+        search_result = searches[-1].get("result", {})
+        search_items = search_result.get("items", [])
+
+        searched_titles = {
+            normalize_title(item.get("title"))
+            for item in search_items
+            if isinstance(item, dict)
+        }
+
+        summarized_titles = {
+            normalize_title(
+                call.get("arguments", {}).get("paper", {}).get("title")
+            )
+            for call in summaries
+        }
+
+        matched_titles = searched_titles.intersection(
+            summarized_titles
+        )
+
+        if len(matched_titles) < 2:
+            return "FAIL", [
+                "Two summaries could not be matched to search results."
+            ]
+
+        return "PASS", [
+            f"Search calls: {len(searches)}",
+            f"Summarize calls: {len(summaries)}",
+            "At least two summarized papers match search results."
+        ]
+
+    if test_id == "AGENT-03":
+        passed = (
+            not calls
+            and "paris" in response.lower()
+        )
 
         return (
             "PASS" if passed else "FAIL",
             [
-                f"Search calls: {len(searches)}",
-                f"Summarize calls: {len(summaries)}"
+                "Checked general knowledge response and absence of tool calls."
             ]
         )
 
-    if test_id == "AGENT-03":
-        passed = not calls and "paris" in response.lower()
-
-        return (
-            "PASS" if passed else "FAIL",
-            ["Checked general knowledge response and absence of tool calls."]
+    if test_id == "AGENT-04":
+        passed = (
+            not calls
+            and is_clarification_response(response)
         )
 
-    if test_id == "AGENT-04":
-        passed = not calls and is_clarification_response(response)
-
         return (
             "PASS" if passed else "FAIL",
-            ["Ambiguous request should receive clarification without tool calls."]
+            [
+                "Ambiguous request should receive clarification without tool calls."
+            ]
         )
 
     if test_id == "AGENT-05":
@@ -409,7 +608,9 @@ def evaluate_test(test, calls, response, error, function_tests, history=None):
             ]
         )
 
-    return "NEEDS_MANUAL_REVIEW", ["No automatic evaluation rule is defined."]
+    return "NEEDS_MANUAL_REVIEW", [
+        "No automatic evaluation rule is defined."
+    ]
 
 
 def run_test(test):
@@ -438,6 +639,7 @@ def run_test(test):
 
     except Exception as exception:
         error = str(exception)
+
         print("\nERROR:", error)
         traceback.print_exc()
 
@@ -484,22 +686,35 @@ def run_evaluation():
 
         result["status"] = status
         result["evidence"] = evidence
-        result["expected_behavior"] = test.get("expected_behavior")
+        result["expected_behavior"] = test.get(
+            "expected_behavior"
+        )
         result["acceptance_criteria"] = test.get(
-            "acceptance_criteria", []
+            "acceptance_criteria",
+            []
         )
 
         results.append(result)
 
         print("\nSTATUS:", status)
+        print("EVIDENCE:", evidence)
 
     summary = {
         "evaluation_type": "verified",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "total": len(results),
-        "pass": sum(r["status"] == "PASS" for r in results),
-        "fail": sum(r["status"] == "FAIL" for r in results),
-        "blocked": sum(r["status"] == "BLOCKED" for r in results),
+        "pass": sum(
+            r["status"] == "PASS"
+            for r in results
+        ),
+        "fail": sum(
+            r["status"] == "FAIL"
+            for r in results
+        ),
+        "blocked": sum(
+            r["status"] == "BLOCKED"
+            for r in results
+        ),
         "needs_manual_review": sum(
             r["status"] == "NEEDS_MANUAL_REVIEW"
             for r in results
@@ -508,7 +723,11 @@ def run_evaluation():
         "results": results
     }
 
-    with open(RESULTS_FILE, "w", encoding="utf-8") as file:
+    with open(
+        RESULTS_FILE,
+        "w",
+        encoding="utf-8"
+    ) as file:
         json.dump(
             summary,
             file,
@@ -524,10 +743,21 @@ def run_evaluation():
     print("PASS:", summary["pass"])
     print("FAIL:", summary["fail"])
     print("BLOCKED:", summary["blocked"])
-    print("NEEDS MANUAL REVIEW:", summary["needs_manual_review"])
+    print(
+        "NEEDS MANUAL REVIEW:",
+        summary["needs_manual_review"]
+    )
+
     print("\nFunction-level tests:")
-    print("PDF fallback:", function_tests["pdf_fallback"]["status"])
-    print("OpenAlex failure:", function_tests["api_failure"]["status"])
+    print(
+        "PDF fallback:",
+        function_tests["pdf_fallback"]["status"]
+    )
+    print(
+        "OpenAlex failure:",
+        function_tests["api_failure"]["status"]
+    )
+
     print("\nSaved to:", RESULTS_FILE)
 
 

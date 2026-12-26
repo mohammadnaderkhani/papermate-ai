@@ -42,23 +42,53 @@ class PaperMateAgent:
             "content": user_input
         })
 
+        comparison_requested = any(
+            keyword in user_input.lower()
+            for keyword in [
+                "compare",
+                "comparison",
+                "مقایسه",
+                "تفاوت",
+                "فرق"
+            ]
+        )
+
+        summarized_papers = []
+        comparison_completed = False
+
         for iteration in range(self.max_iterations):
+
+            if (
+                comparison_requested
+                and len(summarized_papers) >= 2
+                and not comparison_completed
+            ):
+                tool_choice = {
+                    "type": "function",
+                    "function": {
+                        "name": "compare_papers"
+                    }
+                }
+            else:
+                tool_choice = "auto"
 
             response = client.chat.completions.create(
                 model=MODEL_NAME,
                 messages=self.messages,
                 tools=TOOLS_SCHEMA,
-                tool_choice="auto"
+                tool_choice=tool_choice
             )
 
             message = response.choices[0].message
 
             if not message.tool_calls:
                 assistant_response = message.content or ""
+
                 self.messages.append({
                     "role": "assistant",
                     "content": assistant_response
                 })
+
                 return assistant_response
 
             self.messages.append(
@@ -86,6 +116,20 @@ class PaperMateAgent:
                         "result": result
                     }
 
+                    if (
+                        comparison_requested
+                        and tool_name == "summarize_paper"
+                        and isinstance(result, dict)
+                        and result.get("summary")
+                    ):
+                        summarized_papers.append(result)
+
+                    if (
+                        tool_name == "compare_papers"
+                        and isinstance(result, dict)
+                    ):
+                        comparison_completed = True
+
                 except Exception as error:
                     error_message = str(error)
 
@@ -107,6 +151,21 @@ class PaperMateAgent:
                         return (
                             "OpenAlex daily API budget has been exhausted. "
                             "Please try again after the daily quota resets."
+                        )
+
+                    if "asks us to wait" in error_message.lower():
+                        self.messages.append({
+                            "role": "tool",
+                            "tool_call_id": tool_call.id,
+                            "content": json.dumps(
+                                tool_result,
+                                ensure_ascii=False
+                            )
+                        })
+
+                        return (
+                            "OpenAlex rate limit reached. "
+                            "Please try again later."
                         )
 
                 self.messages.append({
